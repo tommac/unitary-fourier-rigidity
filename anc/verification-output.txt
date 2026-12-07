@@ -1,0 +1,5 @@
+$ python3 anc/verify.py
+[PASS] 1. Modulated Gaussian L^2 norm calibration forcing 2*pi verified.
+[PASS] 2. Orientation sign (A4) and nonlinear 5th-harmonic operator T_5 verified.
+[PASS] 3. 3-to-1 continuous measure-preserving zigzag operator T_zig verified.
+ALL CHECKS PASSED.

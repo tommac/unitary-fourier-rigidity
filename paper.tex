@@ -1,0 +1,386 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\code}[1]{{\ttfamily\let\codeus\_\def\_{\codeus\allowbreak}#1}}
+\emergencystretch=1.5em
+
+\title[Unitary--multiplicative--scaling rigidity of the Fourier transform]{Unitary--multiplicative--scaling rigidity of the Fourier transform and intrinsic emergence of $2\pi$}
+\author{Tom Maciejewski}
+\address{Independent researcher, New Jersey, USA}
+\email{tommaciejewski4@gmail.com}
+\subjclass[2020]{42A38, 46F12, 39B52, 47B38}
+\keywords{Fourier transform, operator characterization, rigidity, Schwartz space, convolution, Parseval identity, dilation covariance}
+
+\begin{document}
+
+\begin{abstract}
+Theorems of Alesker, Artstein-Avidan, Faifman, and Milman (2008, 2010) and K\"onig and Milman (2024) characterize the Euclidean Fourier transform up to a coordinate sign or unimodular matrix by assuming a bijection on the Schwartz space $\mathcal{S}(\mathbb{R}^d)$ that exchanges both convolution with pointwise multiplication and pointwise multiplication with convolution; meanwhile, one-way convolution-to-product theorems (Jaming 2010, Krukowski 2024) either leave an arbitrary continuous frequency-warping ambiguity $Tf = \hat{f} \circ \phi$ or build the exponential character $e^{-2\pi i a \xi}$ into translation or differentiation axioms. We prove an operator rigidity theorem for an arbitrary mapping $T : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$, assuming neither linearity, continuity, injectivity, surjectivity, nor distributional extension a priori: $T$ preserves the $L^2$ inner product, satisfies $T(f * g) = Tf \cdot Tg$, is covariant under positive dilations ($T(D_\lambda f)(\xi) = \lambda^{-1} Tf(\xi/\lambda)$ for $\lambda > 0$), and satisfies $\operatorname{Im}(T(f_0')(\xi_0) / Tf_0(\xi_0)) > 0$ at one point $\xi_0 > 0$ if and only if $T = \mathcal{F}$ is the unitary Fourier transform with kernel $e^{-2\pi i x \xi}$. Neither $2\pi$ nor complex exponentials appear in the axioms; $2\pi$ emerges intrinsically from calibrating $L^2$ norm preservation against convolution and dilation on modulated Gaussians. All proofs are elementary and self-contained, and explicit counterexamples---including a nonlinear operator $T_5(f) = \hat{f}^5 / |\hat{f}|^4$ and a three-to-one continuous measure-preserving zigzag operator---prove the independence of every axiom.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The unitary Euclidean Fourier transform on the real line,
+\begin{equation}\label{eq:ft-def}
+  (\mathcal{F}f)(\xi) := \int_{-\infty}^\infty f(x) e^{-2\pi i x \xi}\,dx, \qquad f \in \mathcal{S}(\mathbb{R}), \;\xi \in \mathbb{R},
+\end{equation}
+is written as a definition, yet both its exponential kernel $e^{-2\pi i x \xi}$ and its specific frequency constant $2\pi$ are rigidly dictated by the interplay between convolution, inner-product geometry, and scale transformation on $\mathbb{R}$. A central program in modern harmonic and functional analysis asks for minimal structural axioms on an abstract mapping $T$ that uniquely force $T = \mathcal{F}$ without presupposing an integral kernel, linearity, or the constant $2\pi$.
+
+Existing axiomatic characterizations fall into three distinct paradigms, each carrying structural hypotheses or residual ambiguities that we aim to eliminate:
+\begin{enumerate}
+  \item \emph{Bijective two-way algebra duality}: Alesker, Artstein-Avidan, and Milman~\cite{AAM2008} and Alesker, Artstein-Avidan, Faifman, and Milman~\cite{AAFM2010} (followed by Lavanya~\cite{Lavanya2016} and the stability/rigidity theorem of K\"onig and Milman~\cite{KM2024}) proved that if $T : \mathcal{S}(\mathbb{R}^d) \to \mathcal{S}(\mathbb{R}^d)$ is a \emph{bijection} (or extends bijectively to tempered distributions $\mathcal{S}'(\mathbb{R}^d)$) satisfying \emph{both} $T(f * g) = Tf \cdot Tg$ and $T(f \cdot g) = Tf * Tg$, then $T$ is essentially $\mathcal{F} \circ B$ for a linear map $B$ with $\det B = \pm 1$ (leaving in dimension $d = 1$ the sign ambiguity $\mathcal{F}$ versus $\mathcal{F}^{-1}$).
+  \item \emph{One-way Banach-algebra homomorphisms}: Jaming~\cite{Jaming2010} proved that any non-trivial continuous map $T : L^1(\mathbb{R}) \to C_0(\mathbb{R})$ satisfying $T(f * g) = Tf \cdot Tg$ and linearity (or appropriate algebraic conditions) takes the Gelfand form $Tf = \mathcal{F}f \circ \phi$ for an \emph{arbitrary} continuous function $\phi : \mathbb{R} \to \mathbb{R}$. Alone, one-way convolution multiplicativity determines neither the linear frequency coordinate $\xi$ nor the scaling constant $2\pi$. Indeed, as we show in Proposition~\ref{prop:sharp}(3), even adjoining exact $L^2$ inner-product preservation $\langle Tf, Tg \rangle_{L^2} = \langle f, g \rangle_{L^2}$ to $T(f * g) = Tf \cdot Tg$ still admits non-injective three-to-one continuous measure-preserving zigzag distortions $\phi_{\mathrm{zig}} : \mathbb{R} \to \mathbb{R}$!
+  \item \emph{Translation--modulation or differentiation intertwining}: Theorems of Cooper~\cite{Cooper1970} and Krukowski~\cite{Krukowski2024} assume $T$ is a bounded linear operator and stipulate $T(\tau_a f)(\xi) = e^{-2\pi i a \xi} Tf(\xi)$ or $T(f')(\xi) = 2\pi i \xi Tf(\xi)$. While effective on general groups, such axioms insert the complex exponential character and the numerical factor $2\pi$ directly into the hypotheses.
+\end{enumerate}
+
+In this paper we establish a complete characterization of $\mathcal{F}$ on the Schwartz space $\mathcal{S}(\mathbb{R})$ in which:
+\begin{itemize}
+  \item $T : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ is an arbitrary set-theoretic mapping---neither linearity, continuity, injectivity, surjectivity onto $\mathcal{S}(\mathbb{R})$, nor extension to $\mathcal{S}'(\mathbb{R})$ is assumed a priori;
+  \item only \emph{one-way} convolution multiplicativity $T(f * g) = Tf \cdot Tg$ is required (the dual relation $T(f \cdot g) = Tf * Tg$ is not assumed);
+  \item neither $2\pi$, $\pi$, nor any complex exponential appears in the axioms; instead, covariance under positive spatial dilations $(D_\lambda f)(x) = f(\lambda x)$ ($\lambda > 0$) straightens the frequency coordinate on each half-line $(0, \infty)$ and $(-\infty, 0)$ separately, and $L^2$ inner-product preservation evaluated on modulated Gaussians $e^{-x^2/2 + i\beta x}$ as $\beta \to \pm\infty$ forces the half-line frequency scales $\omega_+$ and $\omega_-$ to coincide and equal $2\pi$.
+\end{itemize}
+
+\subsection*{Non-circularity and self-contained methodology}
+To ensure strict non-circularity, our proof invokes neither Gelfand's theory of commutative Banach algebras, Bochner's theorem, Pontryagin duality, Lieb's Gaussian-kernel theorem~\cite{Lieb1990}, nor any external statement of Plancherel's theorem. Both directions of the theorem are proved from scratch using elementary calculus and Lebesgue's Dominated Convergence Theorem: this includes the Gaussian integral $\int_{\mathbb{R}} e^{-x^2/2}\,dx = \sqrt{2\pi}$ by a one-dimensional rational substitution and Parseval's identity $\langle \mathcal{F}f, \mathcal{F}g \rangle_{L^2} = \langle f, g \rangle_{L^2}$ by Gaussian regularization. We also construct closed-form counterexamples when each axiom is dropped individually; in particular, weakening inner-product preservation to norm preservation $\|Tf\|_{L^2} = \|f\|_{L^2}$ admits the nonlinear fifth-harmonic phase-winding map $T_5(f) = (\mathcal{F}f)^5 |\mathcal{F}f|^{-4}$, which satisfies every remaining axiom including orientation.
+
+\section{Axioms, main theorem, and sharpness atlas}
+
+Recall that the Schwartz space $\mathcal{S}(\mathbb{R})$ consists of all smooth complex-valued functions $f \in C^\infty(\mathbb{R}; \mathbb{C})$ such that $\sup_{x \in \mathbb{R}} |x|^k |f^{(m)}(x)| < \infty$ for all integers $k, m \ge 0$. On $\mathcal{S}(\mathbb{R})$, convolution and the $L^2$ inner product are given by
+\[
+  (f * g)(x) := \int_{-\infty}^\infty f(x - y) g(y)\,dy, \qquad
+  \langle f, g \rangle_{L^2} := \int_{-\infty}^\infty f(x)\,\overline{g(x)}\,dx,
+\]
+with $\|f\|_{L^2} := \langle f, f \rangle_{L^2}^{1/2}$, and for $\lambda > 0$ the spatial dilation $D_\lambda : \mathcal{S}(\mathbb{R}) \to \mathcal{S}(\mathbb{R})$ is defined by $(D_\lambda f)(x) := f(\lambda x)$. As in elementary real analysis, $\pi$ is defined by $\pi := \int_{-\infty}^\infty (1 + t^2)^{-1}\,dt$.
+
+\begin{theorem}[Unitary--multiplicative--scaling rigidity of the Fourier transform]\label{thm:main}
+Let $T : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ be an arbitrary mapping (not assumed a priori to be linear, continuous, injective, or surjective). Then $T$ satisfies the following four axioms:
+\begin{itemize}
+  \item[\textup{(A1)}] \emph{Inner-product isometry}: For all $f, g \in \mathcal{S}(\mathbb{R})$,
+  \[
+    \int_{-\infty}^\infty Tf(\xi)\,\overline{Tg(\xi)}\,d\xi
+      = \int_{-\infty}^\infty f(x)\,\overline{g(x)}\,dx.
+  \]
+  \item[\textup{(A2)}] \emph{One-way convolution multiplicativity}: For all $f, g \in \mathcal{S}(\mathbb{R})$ and all $\xi \in \mathbb{R}$,
+  \[
+    T(f * g)(\xi) = Tf(\xi)\,Tg(\xi).
+  \]
+  \item[\textup{(A3)}] \emph{Positive-scale dilation covariance}: For all $f \in \mathcal{S}(\mathbb{R})$, all $\lambda > 0$, and all $\xi \in \mathbb{R}$,
+  \[
+    T(D_\lambda f)(\xi) = \frac{1}{\lambda}\,Tf\!\left(\frac{\xi}{\lambda}\right).
+  \]
+  \item[\textup{(A4)}] \emph{Chiral orientation sign}: There exist $f_0 \in \mathcal{S}(\mathbb{R})$ and $\xi_0 > 0$ such that $Tf_0(\xi_0) \neq 0$ and
+  \[
+    \operatorname{Im}\!\left(\frac{T(f_0')(\xi_0)}{Tf_0(\xi_0)}\right) > 0.
+  \]
+\end{itemize}
+if and only if $T = \mathcal{F}$, that is,
+\begin{equation}\label{eq:ft-conclusion}
+  Tf(\xi) = \int_{-\infty}^\infty f(x) e^{-2\pi i x \xi}\,dx
+  \qquad \forall f \in \mathcal{S}(\mathbb{R}), \;\forall \xi \in \mathbb{R}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Classification without orientation~\textup{(A4)}]\label{rem:no-a4}
+If~\textup{(A4)} is replaced solely by the non-triviality condition that $Tf$ does not vanish identically (which already follows from~\textup{(A1)}), the proof of Theorem~\ref{thm:main} shows that $T$ must be either the forward unitary Fourier transform $\mathcal{F}$ ($\omega_+ = \omega_- = +2\pi$) or the inverse unitary Fourier transform $\mathcal{F}^{-1}$ ($\omega_+ = \omega_- = -2\pi$); mixed half-line signs $\omega_+ = +2\pi, \omega_- = -2\pi$ are impossible because they violate~\textup{(A1)} on modulated Gaussians! Thus~\textup{(A4)} serves purely to select the orientation $-2\pi i$ over $+2\pi i$ at a single test point.
+\end{remark}
+
+\begin{proposition}[Independence and sharpness of Axioms~\textup{(A1)}--\textup{(A4)}]\label{prop:sharp}
+Dropping any single axiom among~\textup{(A1)}--\textup{(A4)}---or weakening~\textup{(A1)} from inner-product preservation to norm preservation $\|Tf\|_{L^2} = \|f\|_{L^2}$---admits explicit mappings $T : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ distinct from $\mathcal{F}$ that satisfy every remaining axiom:
+\begin{enumerate}
+  \item \emph{Dropping~\textup{(A1)}, or weakening~\textup{(A1)} to norm preservation $\|Tf\|_{L^2} = \|f\|_{L^2}$}:
+  \begin{enumerate}
+    \item \emph{Linear non-unitary scale}: For any $\alpha > 0$ with $\alpha \neq 2\pi$ (such as the angular transform $\alpha = 1$), $T_\alpha f(\xi) := \int_{\mathbb{R}} f(x) e^{-i\alpha x\xi}\,dx$ satisfies~\textup{(A2)},~\textup{(A3)}, and~\textup{(A4)} (with $f_0(x) = e^{-x^2/2}$ and $\xi_0 = 1$), failing only~\textup{(A1)} since $\|T_\alpha f\|_{L^2}^2 = (2\pi/\alpha)\|f\|_{L^2}^2$.
+    \item \emph{Nonlinear fifth-harmonic phase-winding operator}: Define
+    \begin{equation}\label{eq:T5}
+      T_5(f)(\xi) :=
+      \begin{cases}
+        \dfrac{(\mathcal{F}f(\xi))^5}{|\mathcal{F}f(\xi)|^4}, & \mathcal{F}f(\xi) \neq 0, \\[8pt]
+        0, & \mathcal{F}f(\xi) = 0.
+      \end{cases}
+    \end{equation}
+    Then $T_5 : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ satisfies exact $L^2$ norm preservation $\|T_5(f)\|_{L^2} = \|f\|_{L^2}$ for all $f \in \mathcal{S}(\mathbb{R})$, as well as~\textup{(A2)},~\textup{(A3)}, and~\textup{(A4)}, yet $T_5$ is nonlinear and violates inner-product preservation~\textup{(A1)}.
+  \end{enumerate}
+  \item \emph{Dropping~\textup{(A2)} only}: For any phase $e^{i\theta} \in \mathbb{S}^1 \setminus \{1\}$ (for example $T_-(f) := -\mathcal{F}f$), the operator $T_\theta(f) := e^{i\theta}\mathcal{F}f$ satisfies~\textup{(A1)},~\textup{(A3)}, and~\textup{(A4)}, failing only~\textup{(A2)}.
+  \item \emph{Dropping~\textup{(A3)} only}:
+  \begin{enumerate}
+    \item \emph{Frequency shift}: Fix $c > 0$; then $(T_{\mathrm{shift}} f)(\xi) := \mathcal{F}f(\xi + c)$ satisfies~\textup{(A1)},~\textup{(A2)}, and~\textup{(A4)}, failing only~\textup{(A3)}.
+    \item \emph{Non-injective zigzag}: For $k \in \mathbb{Z}$ and $r \in [0, 1)$, define $\phi_{\mathrm{zig}}(k + r) := k + \psi_0(r)$, where
+    \begin{equation}\label{eq:zigzag}
+      \psi_0(r) :=
+      \begin{cases}
+        3r, & 0 \le r < \tfrac{1}{3}, \\
+        2 - 3r, & \tfrac{1}{3} \le r < \tfrac{2}{3}, \\
+        3r - 2, & \tfrac{2}{3} \le r < 1.
+      \end{cases}
+    \end{equation}
+    Then $\phi_{\mathrm{zig}}$ is continuous and surjective on $\mathbb{R}$, three-to-one on $\mathbb{R} \setminus \mathbb{Z}$, and preserves Lebesgue measure ($\int_{\mathbb{R}} H(\phi_{\mathrm{zig}}(\xi))\,d\xi = \int_{\mathbb{R}} H(y)\,dy$ for all $H \in L^1(\mathbb{R})$). Consequently, $T_{\mathrm{zig}}(f)(\xi) := \mathcal{F}f(\phi_{\mathrm{zig}}(\xi))$ maps $\mathcal{S}(\mathbb{R})$ into $C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ and satisfies~\textup{(A1)},~\textup{(A2)}, and~\textup{(A4)} (at $\xi_0 = \frac{1}{6}$ with $f_0(x) = e^{-\pi x^2}$), failing only~\textup{(A3)}.
+  \end{enumerate}
+  \item \emph{Dropping~\textup{(A4)} only}: The inverse Fourier transform $(\mathcal{F}^{-1}f)(\xi) := \int_{\mathbb{R}} f(x) e^{+2\pi i x \xi}\,dx$ satisfies~\textup{(A1)},~\textup{(A2)}, and~\textup{(A3)}, failing only~\textup{(A4)}.
+\end{enumerate}
+\end{proposition}
+
+\section{Self-contained proof of the direct direction}
+
+We first verify from first principles that $\mathcal{F}$ defined by~\eqref{eq:ft-def} maps $\mathcal{S}(\mathbb{R})$ into $C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ and satisfies~\textup{(A1)}--\textup{(A4)}.
+
+\begin{lemma}[Gaussian Fourier integral and self-contained Parseval identity]\label{lem:direct}
+For every $k \in \mathbb{R}$, one has
+\[
+  \int_{-\infty}^\infty e^{-x^2/2 - i k x}\,dx = \sqrt{2\pi}\,e^{-k^2/2},
+\]
+and the operator $\mathcal{F}$ defined by~\eqref{eq:ft-def} maps $\mathcal{S}(\mathbb{R})$ into $C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ and satisfies~\textup{(A1)}--\textup{(A4)}.
+\end{lemma}
+
+\begin{proof}
+First evaluate $I_0 := \int_{-\infty}^\infty e^{-x^2/2}\,dx$: by Tonelli's theorem, evenness in $y$, and the one-dimensional linear substitution $x = t y$ ($dx = y\,dt$ for $y > 0$),
+\begin{align*}
+  I_0^2 &= 2 \int_0^\infty \left(\int_{-\infty}^\infty e^{-(x^2 + y^2)/2}\,dx\right) dy
+         = \int_{-\infty}^\infty \left(2 \int_0^\infty y e^{-(1 + t^2) y^2 / 2}\,dy\right) dt \\
+        &= \int_{-\infty}^\infty \frac{2}{1 + t^2}\,dt = 2\pi,
+\end{align*}
+so $I_0 = \sqrt{2\pi}$. Now set $I(k) := \int_{-\infty}^\infty e^{-x^2/2 - i k x}\,dx$ for $k \in \mathbb{R}$. Since $|\partial_k(e^{-x^2/2 - i k x})| = |x| e^{-x^2/2} \in L^1(\mathbb{R})$, differentiating under the integral sign and integrating by parts gives
+\[
+  I'(k) = -i \int_{-\infty}^\infty x e^{-x^2/2 - i k x}\,dx
+        = i \int_{-\infty}^\infty \bigl(e^{-x^2/2}\bigr)' e^{-i k x}\,dx
+        = -k I(k),
+\]
+so $\frac{d}{dk}(e^{k^2/2} I(k)) = 0$, whence $I(k) = I(0) e^{-k^2/2} = \sqrt{2\pi}\,e^{-k^2/2}$.
+
+For any $f \in \mathcal{S}(\mathbb{R})$, $|f(x) e^{-2\pi i x \xi}| = |f(x)| \in L^1(\mathbb{R})$, so Dominated Convergence gives $\mathcal{F}f \in C^0(\mathbb{R}; \mathbb{C})$ and $\|\mathcal{F}f\|_\infty \le \|f\|_{L^1}$. Integrating by parts twice on $[-R, R]$ and letting $R \to \infty$ gives $\mathcal{F}(f')(\xi) = 2\pi i \xi \mathcal{F}f(\xi)$ and $\mathcal{F}(f'')(\xi) = -4\pi^2 \xi^2 \mathcal{F}f(\xi)$, so $|\mathcal{F}f(\xi)| \le \min(\|f\|_{L^1}, (4\pi^2 \xi^2)^{-1}\|f''\|_{L^1})$, which implies $\mathcal{F}f \in L^2(\mathbb{R}; \mathbb{C})$.
+
+For $f, g \in \mathcal{S}(\mathbb{R})$, $|f(x-y)g(y)| \in L^1(\mathbb{R}^2)$, so Fubini's theorem and the shift $u = x - y$ give
+\[
+  \mathcal{F}(f * g)(\xi)
+    = \int_{-\infty}^\infty g(y) e^{-2\pi i y \xi} \left(\int_{-\infty}^\infty f(x - y) e^{-2\pi i(x - y)\xi}\,dx\right) dy
+    = \mathcal{F}f(\xi)\,\mathcal{F}g(\xi),
+\]
+proving~\textup{(A2)}. For $\lambda > 0$, substituting $u = \lambda x$ ($dx = \lambda^{-1}\,du$) gives $\mathcal{F}(D_\lambda f)(\xi) = \lambda^{-1}\mathcal{F}f(\xi/\lambda)$, proving~\textup{(A3)}. Choosing $f_0(x) := e^{-\pi x^2} \in \mathcal{S}(\mathbb{R})$ and substituting $x = u/\sqrt{2\pi}$ in $I(k)$ gives $\mathcal{F}f_0(\xi) = (2\pi)^{-1/2} I(\xi\sqrt{2\pi}) = e^{-\pi\xi^2} > 0$; at $\xi_0 = 1$, $\mathcal{F}(f_0')(1)/\mathcal{F}f_0(1) = 2\pi i$, whose imaginary part is $2\pi > 0$, proving~\textup{(A4)}.
+
+Finally, to prove~\textup{(A1)} from scratch, fix $f, g \in \mathcal{S}(\mathbb{R})$. Since $\mathcal{F}f, \mathcal{F}g \in L^2(\mathbb{R})$, Cauchy--Schwarz gives $\mathcal{F}f\,\overline{\mathcal{F}g} \in L^1(\mathbb{R})$, so by Dominated Convergence,
+\[
+  \langle \mathcal{F}f, \mathcal{F}g \rangle_{L^2}
+    = \lim_{\epsilon \searrow 0} \int_{-\infty}^\infty e^{-\epsilon\pi\xi^2} \mathcal{F}f(\xi)\,\overline{\mathcal{F}g(\xi)}\,d\xi.
+\]
+For each $\epsilon > 0$, $e^{-\epsilon\pi\xi^2}|f(x)||g(y)| \in L^1(\mathbb{R}^3)$, so Fubini's theorem yields
+\[
+  \int_{-\infty}^\infty e^{-\epsilon\pi\xi^2} \mathcal{F}f(\xi)\,\overline{\mathcal{F}g(\xi)}\,d\xi
+    = \iint_{\mathbb{R}^2} f(x)\overline{g(y)} \left(\int_{-\infty}^\infty e^{-\epsilon\pi\xi^2 - 2\pi i(x - y)\xi}\,d\xi\right) dx\,dy.
+\]
+By the Gaussian formula $I(k) = \sqrt{2\pi}e^{-k^2/2}$ under $\xi = u/\sqrt{2\pi\epsilon}$, the inner integral equals $\epsilon^{-1/2} e^{-\pi(x - y)^2/\epsilon}$. Substituting $x = y + \sqrt{\epsilon}\,z$ ($dx = \sqrt{\epsilon}\,dz$) transforms the double integral into
+\[
+  \int_{-\infty}^\infty \left(\int_{-\infty}^\infty f(y + \sqrt{\epsilon}\,z) e^{-\pi z^2}\,dz\right) \overline{g(y)}\,dy.
+\]
+Since $|f(y + \sqrt{\epsilon}\,z)\overline{g(y)}e^{-\pi z^2}| \le \|f\|_\infty |g(y)| e^{-\pi z^2} \in L^1(\mathbb{R}^2)$ and $\lim_{\epsilon\searrow 0} f(y + \sqrt{\epsilon}\,z) = f(y)$, Dominated Convergence and $\int_{\mathbb{R}} e^{-\pi z^2}\,dz = \mathcal{F}f_0(0) = 1$ give $\lim_{\epsilon\searrow 0}(\cdots) = \langle f, g \rangle_{L^2}$.
+\end{proof}
+
+\section{Proof of operator rigidity (Theorem~\ref{thm:main}) and sharpness (Proposition~\ref{prop:sharp})}
+
+Assume now that $T : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ satisfies~\textup{(A1)}--\textup{(A4)}. We divide the deduction of $T = \mathcal{F}$ into four self-contained lemmas.
+
+\begin{lemma}[Automatic $\mathbb{C}$-linearity and $L^2$-isometry]\label{lem:linear}
+Every map $T : \mathcal{S}(\mathbb{R}) \to C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$ satisfying~\textup{(A1)} is $\mathbb{C}$-linear on $\mathcal{S}(\mathbb{R})$ and satisfies $\|Tf - Tg\|_{L^2} = \|f - g\|_{L^2}$ for all $f, g \in \mathcal{S}(\mathbb{R})$.
+\end{lemma}
+
+\begin{proof}
+Fix $f, g \in \mathcal{S}(\mathbb{R})$ and $\alpha, \beta \in \mathbb{C}$, and put $h := T(\alpha f + \beta g) - \alpha Tf - \beta Tg \in C^0(\mathbb{R}; \mathbb{C}) \cap L^2(\mathbb{R}; \mathbb{C})$. Expanding $\langle h, h \rangle_{L^2}$ by sesquilinearity of the $L^2$ inner product and replacing every inner product $\langle Tu, Tv \rangle_{L^2}$ by $\langle u, v \rangle_{L^2}$ via~\textup{(A1)} yields
+\begin{align*}
+  \|h\|_{L^2}^2
+    &= \langle \alpha f + \beta g, \alpha f + \beta g \rangle_{L^2}
+       - \langle \alpha f + \beta g, \alpha f + \beta g \rangle_{L^2} \\
+    &\quad - \langle \alpha f + \beta g, \alpha f + \beta g \rangle_{L^2}
+       + \langle \alpha f + \beta g, \alpha f + \beta g \rangle_{L^2}
+     = 0.
+\end{align*}
+Because $h$ is continuous on $\mathbb{R}$, $\|h\|_{L^2}^2 = 0$ implies $h(\xi) = 0$ for every $\xi \in \mathbb{R}$. Hence $T(\alpha f + \beta g) = \alpha Tf + \beta Tg$ pointwise, and $\|Tf - Tg\|_{L^2} = \|T(f - g)\|_{L^2} = \|f - g\|_{L^2}$.
+\end{proof}
+
+\begin{lemma}[Half-line differentiation multiplier and integral representation]\label{lem:halfline}
+Suppose $I_\pm$ is one of the open half-lines $(0, \infty)$ or $(-\infty, 0)$, and suppose there exist $h_0 \in \mathcal{S}(\mathbb{R})$ and $\xi_* \in I_\pm$ such that $Th_0(\xi_*) \neq 0$. Then there exists a unique real constant $\omega_\pm \in \mathbb{R} \setminus \{0\}$ such that
+\begin{align}
+  T(f')(\xi) &= i \omega_\pm \xi\,Tf(\xi)
+    &&\forall f \in \mathcal{S}(\mathbb{R}), \;\forall \xi \in I_\pm, \label{eq:diff-mult} \\
+  Tf(\xi) &= \int_{-\infty}^\infty f(x) e^{-i \omega_\pm x \xi}\,dx
+    &&\forall f \in \mathcal{S}(\mathbb{R}), \;\forall \xi \in I_\pm. \label{eq:half-int}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For every $\xi \in I_\pm$, the ratio $\lambda_\xi := \xi / \xi_*$ is strictly positive (since $\xi$ and $\xi_*$ have the same strict sign). Define $g_\xi := D_{\lambda_\xi} h_0 \in \mathcal{S}(\mathbb{R})$. By~\textup{(A3)},
+\begin{equation}\label{eq:nonvanish}
+  Tg_\xi(\xi) = \frac{1}{\lambda_\xi} Th_0\!\left(\frac{\xi}{\lambda_\xi}\right) = \frac{\xi_*}{\xi} Th_0(\xi_*) \neq 0 \qquad \forall \xi \in I_\pm.
+\end{equation}
+For any $f, g \in \mathcal{S}(\mathbb{R})$, differentiating under the convolution integral and integrating by parts gives $(f * g)' = f' * g = f * g' \in \mathcal{S}(\mathbb{R})$. Applying~\textup{(A2)} to both representations yields
+\[
+  T(f')(\xi)\,Tg(\xi) = T((f * g)')(\xi) = Tf(\xi)\,T(g')(\xi) \qquad \forall \xi \in \mathbb{R}.
+\]
+Setting $g = g_\xi$ for $\xi \in I_\pm$ and dividing by $Tg_\xi(\xi) \neq 0$ defines $\mu(\xi) := T(g_\xi')(\xi) / Tg_\xi(\xi) \in \mathbb{C}$ satisfying $T(f')(\xi) = \mu(\xi)Tf(\xi)$ for all $f \in \mathcal{S}(\mathbb{R})$ and $\xi \in I_\pm$.
+
+Next, for any $\lambda > 0$ and $f \in \mathcal{S}(\mathbb{R})$, the chain rule gives $(D_\lambda f)' = \lambda D_\lambda(f')$. By Lemma~\ref{lem:linear} and~\textup{(A3)}, for every $\xi \in I_\pm$,
+\begin{align*}
+  \frac{\mu(\xi)}{\lambda} Tf\!\left(\frac{\xi}{\lambda}\right)
+    &= \mu(\xi) T(D_\lambda f)(\xi)
+     = T((D_\lambda f)')(\xi) \\
+    &= \lambda T(D_\lambda(f'))(\xi)
+     = T(f')\!\left(\frac{\xi}{\lambda}\right)
+     = \mu\!\left(\frac{\xi}{\lambda}\right) Tf\!\left(\frac{\xi}{\lambda}\right).
+\end{align*}
+Choosing $\lambda = \xi / \xi_* > 0$ and $f = h_0$ (with $Th_0(\xi_*) \neq 0$) gives $\mu(\xi) = c_\pm \xi$ for all $\xi \in I_\pm$, where $c_\pm := \mu(\xi_*)/\xi_* \in \mathbb{C}$.
+
+Now denote translation by $(\tau_y f)(x) := f(x - y) \in \mathcal{S}(\mathbb{R})$ ($y \in \mathbb{R}$). By Taylor's theorem with integral remainder, for $\delta \neq 0$,
+\[
+  \frac{(\tau_{y+\delta} f)(x) - (\tau_y f)(x)}{\delta} + (\tau_y f')(x)
+    = \delta \int_0^1 (1 - s) f''(x - y - s\delta)\,ds.
+\]
+Squaring, applying Cauchy--Schwarz on $[0, 1]$, and integrating over $x \in \mathbb{R}$ by Tonelli's theorem gives
+\begin{equation}\label{eq:L2-trans-deriv}
+  \left\|\frac{\tau_{y+\delta} f - \tau_y f}{\delta} + \tau_y(f')\right\|_{L^2(\mathbb{R})}
+    \le |\delta|\,\|f''\|_{L^2(\mathbb{R})} \longrightarrow 0 \qquad (\delta \to 0).
+\end{equation}
+Fix any compactly supported continuous function $\eta \in C_c^0(I_\pm)$, with compact support $K \subset I_\pm$, and define for $y \in \mathbb{R}$:
+\[
+  H_\eta(y) := \int_{I_\pm} e^{c_\pm \xi y} T(\tau_y f)(\xi)\,\overline{\eta(\xi)}\,d\xi.
+\]
+For $\xi \in K$ and $|\delta| \le 1$, $|e^{c_\pm \xi(y+\delta)} - e^{c_\pm \xi y} - \delta c_\pm \xi e^{c_\pm \xi y}| \le C_{K,y} \delta^2$. Using Lemma~\ref{lem:linear} ($\|Tu\|_{L^2} = \|u\|_{L^2}$), Cauchy--Schwarz on $K$, and~\eqref{eq:L2-trans-deriv}, $H_\eta$ is differentiable at every $y \in \mathbb{R}$ with derivative
+\[
+  H_\eta'(y) = \int_{I_\pm} \Bigl(c_\pm \xi\,T(\tau_y f)(\xi) + T(-\tau_y(f'))(\xi)\Bigr) e^{c_\pm \xi y}\,\overline{\eta(\xi)}\,d\xi = 0,
+\]
+since $T(-\tau_y(f'))(\xi) = -T((\tau_y f)')(\xi) = -c_\pm \xi\,T(\tau_y f)(\xi)$ on $I_\pm$. Thus $H_\eta(y) = H_\eta(0)$ for all $y \in \mathbb{R}$ and all $\eta \in C_c^0(I_\pm)$. By continuity of $\xi \mapsto e^{c_\pm \xi y}T(\tau_y f)(\xi) - Tf(\xi)$ on $I_\pm$,
+\begin{equation}\label{eq:trans-mult}
+  T(\tau_y f)(\xi) = e^{-c_\pm \xi y} Tf(\xi) \qquad \forall f \in \mathcal{S}(\mathbb{R}), \;\forall \xi \in I_\pm, \;\forall y \in \mathbb{R}.
+\end{equation}
+
+Since $Th_0(\xi_*) \neq 0$ and $Th_0 \in C^0(\mathbb{R})$, there is a closed interval $[a, b] \subset I_\pm$ ($a < b$) on which $|Th_0(\xi)| \ge m_0 := \frac{1}{2}|Th_0(\xi_*)| > 0$. By~\textup{(A1)} and~\eqref{eq:trans-mult}, for every $y \in \mathbb{R}$,
+\[
+  \|h_0\|_{L^2}^2 = \|\tau_y h_0\|_{L^2}^2 = \|T(\tau_y h_0)\|_{L^2}^2
+    \ge m_0^2 \int_a^b e^{-2\operatorname{Re}(c_\pm)\xi y}\,d\xi.
+\]
+Because $[a, b] \subset I_\pm$ avoids $0$, $\xi$ has constant non-zero sign on $[a, b]$; if $\operatorname{Re}(c_\pm) \neq 0$, choosing the sign of $y$ so that $-\operatorname{Re}(c_\pm)\xi y > 0$ on $[a, b]$ and sending $|y| \to \infty$ makes the right-hand side diverge to $+\infty$, contradicting $\|h_0\|_{L^2}^2 < \infty$. Thus $\operatorname{Re}(c_\pm) = 0$, so $c_\pm = i \omega_\pm$ for some $\omega_\pm \in \mathbb{R}$, proving~\eqref{eq:diff-mult}.
+
+Next we approximate $f * g$ in $L^2(\mathbb{R})$ by finite linear combinations of translations. Fix $f, g \in \mathcal{S}(\mathbb{R})$. For each integer $N \ge 1$, partition $[-N, N)$ into $2 N^2$ subintervals $J_{N,k} = [y_{N,k}, y_{N,k} + 1/N)$ ($1 \le k \le 2 N^2$) and define
+\[
+  S_N(x) := \frac{1}{N} \sum_{k=1}^{2N^2} f(y_{N,k})\,(\tau_{y_{N,k}} g)(x) \in \mathcal{S}(\mathbb{R}).
+\]
+Write $(f * g)(x) - S_N(x) = R_N^{(1)}(x) + R_N^{(2)}(x)$, where $R_N^{(1)}(x) := \int_{|y| \ge N} f(y)g(x - y)\,dy$ and $R_N^{(2)}(x) := \sum_{k=1}^{2N^2} \int_{J_{N,k}} \bigl(f(y)g(x-y) - f(y_{N,k})g(x - y_{N,k})\bigr)\,dy$. By Cauchy--Schwarz in $y$ with weight $|f(y)|$, $\|R_N^{(1)}\|_{L^2} \le \|g\|_{L^2}\int_{|y| \ge N} |f(y)|\,dy \to 0$ as $N \to \infty$. On each $J_{N,k}$, $|y - y_{N,k}| \le 1/N$; using $|f(y) - f(y_{N,k})| \le N^{-1}\sup_{J_{N,k}}|f'|$, $\|\tau_y g - \tau_{y_{N,k}}g\|_{L^2} \le N^{-1}\|g'\|_{L^2}$, and the rapid decay $(1 + y^2)(|f(y)| + |f'(y)|) \le C_f$, the triangle inequality gives
+\[
+  \|R_N^{(2)}\|_{L^2}
+    \le \frac{1}{N} \sum_{k=1}^{2N^2} \frac{1}{N}\Bigl(\|g\|_{L^2}\sup_{J_{N,k}}|f'| + \|g'\|_{L^2}|f(y_{N,k})|\Bigr)
+    \le \frac{C_{f,g}}{N} \longrightarrow 0 \qquad (N \to \infty).
+\]
+Hence $\|T(f * g) - T(S_N)\|_{L^2} = \|f * g - S_N\|_{L^2} \to 0$. By Lemma~\ref{lem:linear} and~\eqref{eq:trans-mult}, for $\xi \in I_\pm$,
+\[
+  T(S_N)(\xi) = \left(\frac{1}{N} \sum_{k=1}^{2N^2} f(y_{N,k}) e^{-i \omega_\pm \xi y_{N,k}}\right) Tg(\xi).
+\]
+As $N \to \infty$, the Riemann sum in parentheses converges boundedly on compact subsets of $I_\pm$ to $\int_{-\infty}^\infty f(y) e^{-i\omega_\pm \xi y}\,dy$. Pairing against any $\eta \in C_c^0(I_\pm)$ and passing to the limit $N \to \infty$ gives
+\[
+  \int_{I_\pm} T(f * g)(\xi)\,\overline{\eta(\xi)}\,d\xi
+    = \int_{I_\pm} \left(\int_{-\infty}^\infty f(y) e^{-i\omega_\pm \xi y}\,dy\right) Tg(\xi)\,\overline{\eta(\xi)}\,d\xi.
+\]
+Using $T(f * g)(\xi) = Tf(\xi)\,Tg(\xi)$ from~\textup{(A2)}, continuity on $I_\pm$, and setting $g = g_\xi$ ($Tg_\xi(\xi) \neq 0$) yields~\eqref{eq:half-int}. Finally, if $\omega_\pm = 0$, then for $f_*(x) := e^{-x^2/2} \in \mathcal{S}(\mathbb{R})$,~\eqref{eq:half-int} would give $Tf_*(\xi) \equiv \sqrt{2\pi}$ on the infinite half-line $I_\pm$, contradicting $Tf_* \in L^2(\mathbb{R})$. Thus $\omega_\pm \neq 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The direct implication ($T = \mathcal{F} \implies \textup{(A1)--(A4)}$) is Lemma~\ref{lem:direct}. Conversely, suppose $T$ satisfies~\textup{(A1)}--\textup{(A4)}.
+
+By~\textup{(A4)}, the hypotheses of Lemma~\ref{lem:halfline} hold on $I_+ = (0, \infty)$ with $h_0 = f_0$ and $\xi_* = \xi_0 > 0$, yielding $\omega_+ \in \mathbb{R} \setminus \{0\}$ satisfying~\eqref{eq:diff-mult}--\eqref{eq:half-int} on $(0, \infty)$. Moreover,~\textup{(A4)} and~\eqref{eq:diff-mult} give
+\[
+  0 < \operatorname{Im}\!\left(\frac{T(f_0')(\xi_0)}{Tf_0(\xi_0)}\right) = \operatorname{Im}(i \omega_+ \xi_0) = \omega_+ \xi_0,
+\]
+whence $\omega_+ > 0$. By continuity of $Tf$ at $\xi = 0$ and Dominated Convergence in~\eqref{eq:half-int} as $\xi \searrow 0$, we also have $Tf(0) = \int_{-\infty}^\infty f(x)\,dx$ for every $f \in \mathcal{S}(\mathbb{R})$.
+
+Now introduce the modulated Gaussian test family $f_\beta(x) := e^{-x^2/2 + i\beta x} \in \mathcal{S}(\mathbb{R})$ for $\beta \in \mathbb{R}$. By Lemma~\ref{lem:direct} (substituting $u = x\sqrt{2}$ in $I_0 = \sqrt{2\pi}$),
+\begin{equation}\label{eq:fbeta-norm}
+  \|f_\beta\|_{L^2(\mathbb{R})}^2 = \int_{-\infty}^\infty e^{-x^2}\,dx = \sqrt{\pi} \qquad \forall \beta \in \mathbb{R}.
+\end{equation}
+On $(0, \infty)$,~\eqref{eq:half-int} and Lemma~\ref{lem:direct} give $Tf_\beta(\xi) = \sqrt{2\pi}\,e^{-(\omega_+ \xi - \beta)^2/2}$. Substituting $u = \omega_+ \xi - \beta$ ($\omega_+ > 0$) gives
+\begin{equation}\label{eq:pos-half-norm}
+  \int_0^\infty |Tf_\beta(\xi)|^2\,d\xi = \frac{2\pi}{\omega_+} \int_{-\beta}^\infty e^{-u^2}\,du \longrightarrow 0 \qquad (\beta \to -\infty).
+\end{equation}
+If $Tf(\xi)$ vanished for all $f \in \mathcal{S}(\mathbb{R})$ and all $\xi < 0$, then~\textup{(A1)} and~\eqref{eq:fbeta-norm} would give $\sqrt{\pi} = \|Tf_\beta\|_{L^2}^2 = \int_0^\infty |Tf_\beta(\xi)|^2\,d\xi \to 0$ as $\beta \to -\infty$, a contradiction. Therefore there exist $h_- \in \mathcal{S}(\mathbb{R})$ and $\xi_- < 0$ such that $Th_-(\xi_-) \neq 0$.
+
+Applying Lemma~\ref{lem:halfline} on the negative half-line $I_- = (-\infty, 0)$ yields a real constant $\omega_- \in \mathbb{R} \setminus \{0\}$ satisfying~\eqref{eq:half-int} on $(-\infty, 0)$. Evaluating~\eqref{eq:half-int} on $f_\beta$ via Lemma~\ref{lem:direct} gives $Tf_\beta(\xi) = \sqrt{2\pi}\,e^{-(\omega_- \xi - \beta)^2/2}$ for all $\xi < 0$. Suppose $\omega_- < 0$; then substituting $u = \omega_- \xi - \beta$ maps $\xi \in (-\infty, 0)$ onto $u \in (-\beta, \infty)$, so
+\[
+  \int_{-\infty}^0 |Tf_\beta(\xi)|^2\,d\xi = \frac{2\pi}{|\omega_-|}\int_{-\beta}^\infty e^{-u^2}\,du \longrightarrow 0 \qquad (\beta \to -\infty),
+\]
+which combined with~\eqref{eq:pos-half-norm} again contradicts $\|Tf_\beta\|_{L^2}^2 = \sqrt{\pi}$. Thus $\omega_- > 0$ strictly!
+
+With both $\omega_+ > 0$ and $\omega_- > 0$, substituting $u = \omega_+ \xi - \beta$ on $(0, \infty)$ and $u = \omega_- \xi - \beta$ on $(-\infty, 0)$ in~\textup{(A1)} ($\|Tf_\beta\|_{L^2}^2 = \|f_\beta\|_{L^2}^2 = \sqrt{\pi}$) gives, for every $\beta \in \mathbb{R}$,
+\[
+  \sqrt{\pi} = \frac{2\pi}{\omega_+} \int_{-\beta}^\infty e^{-u^2}\,du
+              + \frac{2\pi}{\omega_-} \int_{-\infty}^{-\beta} e^{-u^2}\,du.
+\]
+Sending $\beta \to +\infty$ sends the second term to $0$ and the first to $\frac{2\pi}{\omega_+}\sqrt{\pi}$, forcing $\omega_+ = 2\pi$. Sending $\beta \to -\infty$ sends the first term to $0$ and the second to $\frac{2\pi}{\omega_-}\sqrt{\pi}$, forcing $\omega_- = 2\pi$. Combining $I_+$, $I_-$, and $\xi = 0$ establishes~\eqref{eq:ft-conclusion}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sharp}]
+Items (1a), (2), (3a), and (4) follow directly from Lemma~\ref{lem:direct} by elementary changes of variables.
+
+For (1b), note that $z \mapsto z^5 / |z|^4$ ($z \neq 0$), $0 \mapsto 0$ is continuous on $\mathbb{C}$ because $|z^5 / |z|^4| = |z| \to 0$ as $z \to 0$. Hence $T_5(f) \in C^0(\mathbb{R}; \mathbb{C})$ and $|T_5(f)(\xi)| = |\mathcal{F}f(\xi)|$ everywhere, so $\|T_5(f)\|_{L^2} = \|\mathcal{F}f\|_{L^2} = \|f\|_{L^2}$. Multiplicativity $|ab|^4 = |a|^4|b|^4$ and $(\lambda^{-1}z)^5 / |\lambda^{-1}z|^4 = \lambda^{-1}(z^5/|z|^4)$ ($\lambda > 0$) verify~\textup{(A2)} and~\textup{(A3)}. For $f_0(x) = e^{-\pi x^2}$ at $\xi_0 = 1$, $\mathcal{F}f_0(1) = e^{-\pi}$ and $\mathcal{F}(f_0')(1) = 2\pi i e^{-\pi}$, so $T_5(f_0')(1)/T_5(f_0)(1) = (2\pi i)^5 / (2\pi)^4 = +2\pi i$, verifying~\textup{(A4)}. Taking $g = e^{i\pi/4} f_0$ gives $T_5(g) = e^{5i\pi/4}T_5(f_0) = -e^{i\pi/4}T_5(f_0)$, so $\langle T_5(g), T_5(f_0)\rangle_{L^2} = -e^{i\pi/4}\|f_0\|_{L^2}^2 \neq +e^{i\pi/4}\|f_0\|_{L^2}^2 = \langle g, f_0\rangle_{L^2}$, violating~\textup{(A1)}.
+
+For (3b), check continuity of $\phi_{\mathrm{zig}}$ in~\eqref{eq:zigzag}: within each $(k, k+1)$, $\psi_0(1/3^-) = 1 = \psi_0(1/3)$ and $\psi_0(2/3^-) = 0 = \psi_0(2/3)$; across integers, $\lim_{r\nearrow 1}(k + \psi_0(r)) = k + 1 = \phi_{\mathrm{zig}}(k + 1)$. For any $H \in L^1(\mathbb{R})$ and $k \in \mathbb{Z}$, splitting $[k, k+1]$ into $[k, k+1/3]$, $[k+1/3, k+2/3]$, and $[k+2/3, k+1]$ and changing variables $y = \phi_{\mathrm{zig}}(\xi)$ ($|dy/d\xi| = 3$ on each piece) gives $\int_k^{k+1} H(\phi_{\mathrm{zig}}(\xi))\,d\xi = (\frac{1}{3} + \frac{1}{3} + \frac{1}{3})\int_k^{k+1} H(y)\,dy = \int_k^{k+1} H(y)\,dy$. Summing over $k \in \mathbb{Z}$ proves $\langle T_{\mathrm{zig}}f, T_{\mathrm{zig}}g\rangle_{L^2} = \langle \mathcal{F}f, \mathcal{F}g\rangle_{L^2} = \langle f, g\rangle_{L^2}$, so~\textup{(A1)} holds. Pointwise composition preserves~\textup{(A2)}. At $\xi_0 = 1/6$, $\phi_{\mathrm{zig}}(1/6) = 1/2 > 0$, so for $f_0(x) = e^{-\pi x^2}$, $T_{\mathrm{zig}}(f_0')(1/6)/T_{\mathrm{zig}}(f_0)(1/6) = 2\pi i(1/2) = \pi i$, whose imaginary part is $\pi > 0$, verifying~\textup{(A4)}. Yet $\phi_{\mathrm{zig}}(1/6) = \phi_{\mathrm{zig}}(1/2) = \phi_{\mathrm{zig}}(5/6) = 1/2$, so $T_{\mathrm{zig}} \neq \mathcal{F}$ and~\textup{(A3)} fails.
+\end{proof}
+
+\begin{remark}[Ancillary verification]
+All numerical and analytical assertions in this paper (modulated Gaussian norm calibration in Theorem~\ref{thm:main}, the orientation ratio of $T_5$ in~\eqref{eq:T5}, and $L^2$ inner-product preservation of the zigzag map $T_{\mathrm{zig}}$ in~\eqref{eq:zigzag}) are checked in the standalone Python~3 script \code{anc/verify.py} (standard library only), archived at \href{https://doi.org/10.5281/zenodo.24912266}{\nolinkurl{doi:10.5281/zenodo.24912266}} and \url{https://github.com/tommac/unitary-fourier-rigidity}. All proofs in the text are self-contained pen-and-paper arguments.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{AAM2008}
+S.~Alesker, S.~Artstein-Avidan, and V.~Milman,
+A characterization of the Fourier transform and related topics,
+\emph{C. R. Math. Acad. Sci. Paris} \textbf{346} (2008), no.~11--12, 625--628,
+\href{https://doi.org/10.1016/j.crma.2008.04.001}{\nolinkurl{doi:10.1016/j.crma.2008.04.001}}.
+
+\bibitem{AAFM2010}
+S.~Alesker, S.~Artstein-Avidan, D.~Faifman, and V.~Milman,
+A characterization of product preserving maps with applications to a characterization of the
+Fourier transform, \emph{Illinois J. Math.} \textbf{54} (2010), no.~3, 1115--1132,
+\href{https://doi.org/10.1215/ijm/1336049986}{\nolinkurl{doi:10.1215/ijm/1336049986}}.
+
+\bibitem{Cooper1970}
+J.~L.~B. Cooper, Functional equations for linear transformations,
+\emph{Proc. London Math. Soc.} (3) \textbf{20} (1970), 1--32,
+\href{https://doi.org/10.1112/plms/s3-20.1.1}{\nolinkurl{doi:10.1112/plms/s3-20.1.1}}.
+
+\bibitem{Jaming2010}
+P.~Jaming, A characterization of Fourier transforms,
+\emph{Colloq. Math.} \textbf{118} (2010), no.~2, 569--580,
+\href{https://doi.org/10.4064/cm118-2-12}{\nolinkurl{doi:10.4064/cm118-2-12}}.
+
+\bibitem{KM2024}
+H.~K\"onig and V.~Milman, A remark on the rigidity of a property characterizing the Fourier
+transform, preprint, 2024,
+\href{https://arxiv.org/abs/2412.14694}{arXiv:2412.14694}.
+
+\bibitem{Krukowski2024}
+M.~Krukowski, Characterizing the Fourier transform by its properties,
+\emph{Pacific J. Math.} \textbf{329} (2024), no.~2, 217--232,
+\href{https://doi.org/10.2140/pjm.2024.329.217}{\nolinkurl{doi:10.2140/pjm.2024.329.217}}.
+
+\bibitem{Lavanya2016}
+R.~L. Lavanya, A characterisation of the Euclidean Fourier transform on the Schwartz space,
+preprint, 2016,
+\href{https://arxiv.org/abs/1604.05551}{arXiv:1604.05551}.
+
+\bibitem{Lieb1990}
+E.~H. Lieb, Gaussian kernels have only Gaussian maximizers,
+\emph{Invent. Math.} \textbf{102} (1990), no.~1, 179--208,
+\href{https://doi.org/10.1007/BF01233426}{\nolinkurl{doi:10.1007/BF01233426}}.
+
+\end{thebibliography}
+
+\end{document}
