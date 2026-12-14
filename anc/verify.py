@@ -80,10 +80,10 @@ def check_two_slope_calibration():
         ).real
         require(abs(norm2_f - sqrt_pi) < 1e-13, f"||f_beta||_2^2 mismatch at beta={beta}")
 
-    p_b1 = simpson_complex(lambda u: math.exp(-u * u), -b1, 12.0, 4000).real
-    q_b1 = simpson_complex(lambda u: math.exp(-u * u), -12.0, -b1, 4000).real
-    p_b2 = simpson_complex(lambda u: math.exp(-u * u), -b2, 12.0, 4000).real
-    q_b2 = simpson_complex(lambda u: math.exp(-u * u), -12.0, -b2, 4000).real
+    p_b1 = simpson_complex(lambda u: math.exp(-u * u), -b1, 8.0, 6000).real
+    q_b1 = simpson_complex(lambda u: math.exp(-u * u), -8.0, -b1, 6000).real
+    p_b2 = simpson_complex(lambda u: math.exp(-u * u), -b2, 8.0, 6000).real
+    q_b2 = simpson_complex(lambda u: math.exp(-u * u), -8.0, -b2, 6000).real
     det_num = p_b1 * q_b2 - q_b1 * p_b2
     require(abs(det_num) > 2.5, f"Numerical 2x2 determinant unexpectedly small: {det_num}")
     inv_om_plus = (sqrt_pi * q_b2 - q_b1 * sqrt_pi) / (2.0 * math.pi * det_num)

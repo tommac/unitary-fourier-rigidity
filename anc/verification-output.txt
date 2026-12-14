@@ -1,0 +1,5 @@
+$ python3 anc/verify.py
+[PASS] 1. Exact 2x2 modulated-Gaussian slope uniqueness, opposite-sign exclusion, and measure scaling verified.
+[PASS] 2. Function-level L^2 checks for T_1, nonlinear T_5, conjugate-linear T_conj, T_-, and F^-1 verified.
+[PASS] 3. Exact rational branch Jacobians, L^2 isometry, and (xi,lambda)=(1/2,3) dilation failure of T_zig verified.
+ALL CHECKS PASSED.
